@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whitepaper Studio — From Imagination to Dimension</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#0f0f11',
+                        bgAlt: '#161618',
+                        bgCard: '#1c1c1f',
+                        accent: '#c9a24d',
+                        accentDim: 'rgba(201,162,77,0.1)',
+                        accentMid: 'rgba(201,162,77,0.25)',
+                        txtMain: '#ededed',
+                        txtSub: '#8a8a8a',
+                        txtWeak: '#555555',
+                        border: '#2a2a2d',
+                    },
+                    fontFamily: {
+                        sans: ['DM Sans', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        ::selection { background: #c9a24d; color: #0f0f11; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f0f11; }
+        ::-webkit-scrollbar-thumb { background: #2a2a2d; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c9a24d; }
+
+        .grid-bg {
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        @keyframes float { 0%,100% { transform: translateY(0) rotateX(25deg) rotateY(-25deg); } 50% { transform: translateY(-20px) rotateX(25deg) rotateY(-25deg); } }
+        @keyframes spin-slow { from { transform: rotateX(25deg) rotateY(0deg); } to { transform: rotateX(25deg) rotateY(360deg); } }
+        @keyframes fade-up { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes pulse-line { 0%,100% { opacity:0.3; } 50% { opacity:0.8; } }
+        @keyframes counter { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+        .anim-fade-up { opacity:0; transform:translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+        .anim-fade-up.visible { opacity:1; transform:translateY(0); }
+        .anim-fade-up.d1 { transition-delay: 0.1s; }
+        .anim-fade-up.d2 { transition-delay: 0.2s; }
+        .anim-fade-up.d3 { transition-delay: 0.3s; }
+        .anim-fade-up.d4 { transition-delay: 0.4s; }
+
+        .wireframe-cube {
+            width: 200px; height: 200px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: spin-slow 20s linear infinite;
+        }
+        .wireframe-cube .face {
+            position: absolute; width: 200px; height: 200px;
+            border: 1px solid rgba(201,162,77,0.15);
+            background: rgba(201,162,77,0.02);
+        }
+        .wireframe-cube .front  { transform: translateZ(100px); }
+        .wireframe-cube .back   { transform: rotateY(180deg) translateZ(100px); }
+        .wireframe-cube .left   { transform: rotateY(-90deg) translateZ(100px); }
+        .wireframe-cube .right  { transform: rotateY(90deg) translateZ(100px); }
+        .wireframe-cube .top    { transform: rotateX(90deg) translateZ(100px); }
+        .wireframe-cube .bottom { transform: rotateX(-90deg) translateZ(100px); }
+
+        .wireframe-sm {
+            width: 80px; height: 80px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: spin-slow 15s linear infinite reverse;
+        }
+        .wireframe-sm .face {
+            position: absolute; width: 80px; height: 80px;
+            border: 1px solid rgba(201,162,77,0.1);
+        }
+        .wireframe-sm .front  { transform: translateZ(40px); }
+        .wireframe-sm .back   { transform: rotateY(180deg) translateZ(40px); }
+        .wireframe-sm .left   { transform: rotateY(-90deg) translateZ(40px); }
+        .wireframe-sm .right  { transform: rotateY(90deg) translateZ(40px); }
+        .wireframe-sm .top    { transform: rotateX(90deg) translateZ(40px); }
+        .wireframe-sm .bottom { transform: rotateX(-90deg) translateZ(40px); }
+
+        .service-card { transition: all 0.3s ease; }
+        .service-card:hover { border-color: rgba(201,162,77,0.3); background: rgba(201,162,77,0.03); }
+        .service-card:hover .card-accent { width: 100%; }
+
+        .card-accent { width: 0; height: 1px; background: #c9a24d; transition: width 0.5s ease; margin: 0 auto; }
+
+        .nav-scrolled { background: rgba(15,15,17,0.9) !important; backdrop-filter: blur(12px); border-bottom: 1px solid rgba(42,42,45,0.5); }
+
+        .stat-num { font-variant-numeric: tabular-nums; }
+
+        .industry-icon { transition: all 0.3s ease; }
+        .industry-card:hover .industry-icon { color: #c9a24d; transform: scale(1.1); }
+        .industry-card:hover { border-color: rgba(201,162,77,0.25); }
+
+        .mobile-menu { transform: translateX(100%); transition: transform 0.3s ease; }
+        .mobile-menu.open { transform: translateX(0); }
+
+        @media (max-width: 768px) {
+            .wireframe-cube { width: 120px; height: 120px; }
+            .wireframe-cube .face { width: 120px; height: 120px; }
+            .wireframe-cube .front  { transform: translateZ(60px); }
+            .wireframe-cube .back   { transform: rotateY(180deg) translateZ(60px); }
+            .wireframe-cube .left   { transform: rotateY(-90deg) translateZ(60px); }
+            .wireframe-cube .right  { transform: rotateY(90deg) translateZ(60px); }
+            .wireframe-cube .top    { transform: rotateX(90deg) translateZ(60px); }
+            .wireframe-cube .bottom { transform: rotateX(-90deg) translateZ(60px); }
+        }
+    </style>
+</head>
+<body class="bg-bg text-txtMain font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-8 h-8 border border-accent/50 flex items-center justify-center group-hover:border-accent transition-colors">
+                    <div class="w-3 h-3 bg-accent"></div>
+                </div>
+                <span class="text-sm font-semibold tracking-wide">WHITEPAPER<span class="text-accent">.</span>STUDIO</span>
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#layanan" class="text-xs font-medium tracking-wider uppercase text-txtSub hover:text-accent transition-colors">Layanan</a>
+                <a href="#proses" class="text-xs font-medium tracking-wider uppercase text-txtSub hover:text-accent transition-colors">Proses</a>
+                <a href="#industri" class="text-xs font-medium tracking-wider uppercase text-txtSub hover:text-accent transition-colors">Industri</a>
+                <a href="#tentang" class="text-xs font-medium tracking-wider uppercase text-txtSub hover:text-accent transition-colors">Tentang</a>
+                <a href="#kontak" class="ml-4 px-5 py-2.5 bg-accent text-bg text-xs font-semibold tracking-wider uppercase hover:bg-accent/90 transition-colors">
+                    Mulai Proyek
+                </a>
+            </div>
+            <button id="menuBtn" class="md:hidden text-txtMain">
+                <iconify-icon icon="solar:hamburger-menu-linear" width="24"></iconify-icon>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed inset-0 z-[60] bg-bg flex flex-col">
+        <div class="px-6 py-5 flex justify-between items-center border-b border-border">
+            <span class="text-sm font-semibold tracking-wide">WHITEPAPER<span class="text-accent">.</span>STUDIO</span>
+            <button id="closeMenu"><iconify-icon icon="solar:close-circle-linear" width="24" class="text-txtSub"></iconify-icon></button>
+        </div>
+        <div class="flex-1 flex flex-col justify-center gap-8 px-8">
+            <a href="#layanan" class="mobile-link text-2xl font-light text-txtSub hover:text-accent transition-colors">Layanan</a>
+            <a href="#proses" class="mobile-link text-2xl font-light text-txtSub hover:text-accent transition-colors">Proses</a>
+            <a href="#industri" class="mobile-link text-2xl font-light text-txtSub hover:text-accent transition-colors">Industri</a>
+            <a href="#tentang" class="mobile-link text-2xl font-light text-txtSub hover:text-accent transition-colors">Tentang</a>
+            <div class="pt-4 border-t border-border">
+                <a href="#kontak" class="mobile-link inline-block px-6 py-3 bg-accent text-bg text-sm font-semibold tracking-wider uppercase">Mulai Proyek</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="relative min-h-screen flex items-center overflow-hidden grid-bg">
+        <!-- Decorative elements -->
+        <div class="absolute top-1/2 right-[10%] -translate-y-1/2 opacity-40 hidden md:block pointer-events-none" style="perspective:600px;">
+            <div class="wireframe-cube">
+                <div class="face front"></div>
+                <div class="face back"></div>
+                <div class="face left"></div>
+                <div class="face right"></div>
+                <div class="face top"></div>
+                <div class="face bottom"></div>
+            </div>
+        </div>
+        <div class="absolute bottom-20 left-[8%] opacity-30 hidden lg:block pointer-events-none" style="perspective:400px;">
+            <div class="wireframe-sm">
+                <div class="face front"></div>
+                <div class="face back"></div>
+                <div class="face left"></div>
+                <div class="face right"></div>
+                <div class="face top"></div>
+                <div class="face bottom"></div>
+            </div>
+        </div>
+        <div class="absolute top-32 left-[15%] opacity-20 hidden lg:block">
+            <div class="w-1 h-16 bg-gradient-to-b from-transparent via-accent to-transparent" style="animation: pulse-line 3s ease infinite;"></div>
+        </div>
+        <div class="absolute bottom-40 right-[20%] opacity-20 hidden lg:block">
+            <div class="w-1 h-12 bg-gradient-to-b from-transparent via-accent to-transparent" style="animation: pulse-line 3s ease infinite 1s;"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-6 pt-32 pb-20 relative z-10">
+            <div class="max-w-2xl">
+                <div class="anim-fade-up flex items-center gap-3 mb-8">
+                    <div class="w-8 h-px bg-accent"></div>
+                    <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-accent">3D Modeling Studio — Bogor, Indonesia</span>
+                </div>
+                <h1 class="anim-fade-up d1 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-light leading-[1.05] tracking-tight mb-6">
+                    From Imagination<br>to <span class="text-accent font-normal">Dimension</span>
+                </h1>
+                <p class="anim-fade-up d2 text-base md:text-lg text-txtSub leading-relaxed max-w-lg mb-10">
+                    Studio 3D Indonesia yang menggabungkan kualitas AAA dengan harga lokal melalui AI-accelerated pipeline. Kami membangun dunia dalam tiga dimensi.
+                </p>
+                <div class="anim-fade-up d3 flex flex-wrap gap-4">
+                    <a href="#layanan" class="inline-flex items-center gap-2 px-7 py-3.5 bg-accent text-bg text-xs font-semibold tracking-wider uppercase hover:bg-accent/90 transition-colors">
+                        Lihat Layanan
+                        <iconify-icon icon="solar:arrow-right-linear" width="14"></iconify-icon>
+                    </a>
+                    <a href="#proses" class="inline-flex items-center gap-2 px-7 py-3.5 border border-border text-txtSub text-xs font-semibold tracking-wider uppercase hover:border-accent/50 hover:text-accent transition-colors">
+                        Cara Kerja
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom gradient fade -->
+        <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-bg to-transparent"></div>
+    </section>
+
+    <!-- Stats Bar -->
+    <section class="border-y border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4">
+                <div class="py-8 md:py-10 px-4 md:px-6 border-r border-border anim-fade-up">
+                    <div class="stat-num text-2xl md:text-3xl font-light text-txtMain mb-1">USD 7.35<span class="text-accent text-lg">B</span></div>
+                    <div class="text-[11px] tracking-wider uppercase text-txtWeak">Pasar 3D Global 2030</div>
+                </div>
+                <div class="py-8 md:py-10 px-4 md:px-6 md:border-r border-border anim-fade-up d1">
+                    <div class="stat-num text-2xl md:text-3xl font-light text-txtMain mb-1">11.2<span class="text-accent text-lg">%</span></div>
+                    <div class="text-[11px] tracking-wider uppercase text-txtWeak">CAGR Pertumbuhan</div>
+                </div>
+                <div class="py-8 md:py-10 px-4 md:px-6 border-r border-border anim-fade-up d2">
+                    <div class="stat-num text-2xl md:text-3xl font-light text-txtMain mb-1">72<span class="text-accent text-lg">%</span></div>
+                    <div class="text-[11px] tracking-wider uppercase text-txtWeak">Studio Lokal Impor Aset</div>
+                </div>
+                <div class="py-8 md:py-10 px-4 md:px-6 anim-fade-up d3">
+                    <div class="stat-num text-2xl md:text-3xl font-light text-txtMain mb-1">-50<span class="text-accent text-lg">%</span></div>
+                    <div class="text-[11px] tracking-wider uppercase text-txtWeak">Lebih Hemat dari Pasar</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section id="layanan" class="py-24 md:py-32">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="max-w-xl mb-16 anim-fade-up">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-6 h-px bg-accent"></div>
+                    <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-accent">Layanan</span>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-light tracking-tight mb-4">Empat paket, satu standar kualitas</h2>
+                <p class="text-sm text-txtSub leading-relaxed">Semua paket mencakup revisi tanpa biaya tambahan, output format universal, dan cloud collaboration melalui WS-Viewer.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Starter -->
+                <div class="service-card border border-border p-6 relative anim-fade-up">
+                    <div class="mb-5">
+                        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-txtWeak">01</span>
+                    </div>
+                    <h3 class="text-lg font-medium mb-2">Starter</h3>
+                    <p class="text-xs text-txtSub leading-relaxed mb-6">Model low-poly sederhana, 1 material, 1 revisi. Cocok untuk prototyping dan kebutuhan dasar.</p>
+                    <div class="mb-6">
+                        <span class="text-2xl font-light">Rp350<span class="text-base text-txtSub">rb</span></span>
+                    </div>
+                    <div class="text-[11px] text-txtWeak mb-4">Target: UMKM, Mahasiswa</div>
+                    <ul class="space-y-2">
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>≤5k triangles</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>1 material</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>1 revisi gratis</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>Format universal</li>
+                    </ul>
+                    <div class="card-accent mt-6"></div>
+                </div>
+
+                <!-- Professional -->
+                <div class="service-card border border-accent/30 p-6 relative bg-accent/[0.03] anim-fade-up d1">
+                    <div class="absolute top-0 right-0 bg-accent text-bg text-[9px] font-bold tracking-wider uppercase px-3 py-1">Populer</div>
+                    <div class="mb-5">
+                        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-accent">02</span>
+                    </div>
+                    <h3 class="text-lg font-medium mb-2">Professional</h3>
+                    <p class="text-xs text-txtSub leading-relaxed mb-6">Model mid-poly dengan PBR textures. Standar industri untuk e-commerce dan arsitektur.</p>
+                    <div class="mb-6">
+                        <span class="text-2xl font-light">Rp1.25<span class="text-base text-txtSub">jt</span></span>
+                    </div>
+                    <div class="text-[11px] text-txtWeak mb-4">Target: E-commerce, Arsitek</div>
+                    <ul class="space-y-2">
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>≤25k triangles</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>PBR textures</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>3 revisi gratis</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>WS-Viewer access</li>
+                    </ul>
+                    <div class="card-accent mt-6" style="width:100%"></div>
+                </div>
+
+                <!-- Cinematic -->
+                <div class="service-card border border-border p-6 relative anim-fade-up d2">
+                    <div class="mb-5">
+                        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-txtWeak">03</span>
+                    </div>
+                    <h3 class="text-lg font-medium mb-2">Cinematic</h3>
+                    <p class="text-xs text-txtSub leading-relaxed mb-6">Model high-poly AAA dengan rigging dan animasi. Untuk game dan produksi film.</p>
+                    <div class="mb-6">
+                        <span class="text-2xl font-light">Rp4.5<span class="text-base text-txtSub">jt</span></span>
+                    </div>
+                    <div class="text-[11px] text-txtWeak mb-4">Target: Game Studio, Film</div>
+                    <ul class="space-y-2">
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>≥100k triangles</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>Rigging + animasi 5s</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>Exclusive ownership</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>Revisi unlimited*</li>
+                    </ul>
+                    <div class="card-accent mt-6"></div>
+                </div>
+
+                <!-- Enterprise -->
+                <div class="service-card border border-border p-6 relative anim-fade-up d3">
+                    <div class="mb-5">
+                        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-txtWeak">04</span>
+                    </div>
+                    <h3 class="text-lg font-medium mb-2">Enterprise</h3>
+                    <p class="text-xs text-txtSub leading-relaxed mb-6">Digital twin lengkap dengan VR walkthrough dan cloud hosting 1 tahun.</p>
+                    <div class="mb-6">
+                        <span class="text-2xl font-light">Rp18<span class="text-base text-txtSub">jt</span></span>
+                    </div>
+                    <div class="text-[11px] text-txtWeak mb-4">Target: Properti, Industri</div>
+                    <ul class="space-y-2">
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>Digital twin lengkap</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>VR walkthrough</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>Cloud hosting 1 thn</li>
+                        <li class="flex items-center gap-2 text-xs text-txtSub"><iconify-icon icon="solar:check-circle-linear" class="text-accent" width="14"></iconify-icon>Dedicated PM</li>
+                    </ul>
+                    <div class="card-accent mt-6"></div>
+                </div>
+            </div>
+
+            <!-- Price comparison -->
+            <div class="mt-12 p-5 border border-border bg-bgAlt anim-fade-up">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                    <span class="text-xs font-medium tracking-wider uppercase text-txtSub">Perbandingan harga dengan pasar rata-rata</span>
+                    <span class="text-[10px] tracking-wider uppercase text-accent font-medium">Hemat 47–59%</span>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span class="text-[11px] text-txtWeak">Starter</span>
+                        <div class="text-right">
+                            <span class="text-xs text-txtSub line-through">Rp850rb</span>
+                            <span class="text-xs font-medium text-accent ml-1">Rp350rb</span>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span class="text-[11px] text-txtWeak">Professional</span>
+                        <div class="text-right">
+                            <span class="text-xs text-txtSub line-through">Rp2.5jt</span>
+                            <span class="text-xs font-medium text-accent ml-1">Rp1.25jt</span>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span class="text-[11px] text-txtWeak">Cinematic</span>
+                        <div class="text-right">
+                            <span class="text-xs text-txtSub line-through">Rp8.5jt</span>
+                            <span class="text-xs font-medium text-accent ml-1">Rp4.5jt</span>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span class="text-[11px] text-txtWeak">Enterprise</span>
+                        <div class="text-right">
+                            <span class="text-xs text-txtSub line-through">Rp35jt</span>
+                            <span class="text-xs font-medium text-accent ml-1">Rp18jt</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process -->
+    <section id="proses" class="py-24 md:py-32 border-t border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="max-w-xl mb-16 anim-fade-up">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-6 h-px bg-accent"></div>
+                    <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-accent">Cara Kerja</span>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-light tracking-tight mb-4">AI-accelerated pipeline</h2>
+                <p class="text-sm text-txtSub leading-relaxed">Kami menggabungkan keahlian manual artist dengan akselerasi AI generatif untuk memotong waktu produksi hingga 50%.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-0">
+                <!-- Step 1 -->
+                <div class="relative anim-fade-up">
+                    <div class="p-6 md:p-8">
+                        <div class="text-3xl font-light text-accent/30 mb-4">01</div>
+                        <h3 class="text-sm font-semibold uppercase tracking-wider mb-3">Brief & Referensi</h3>
+                        <p class="text-xs text-txtSub leading-relaxed">Klien mengirimkan brief, referensi visual, dan spesifikasi teknis. Kami menganalisis kebutuhan dan menentukan paket terbaik.</p>
+                    </div>
+                    <div class="hidden md:block absolute top-8 right-0 w-px h-12 bg-border"></div>
+                </div>
+                <!-- Step 2 -->
+                <div class="relative anim-fade-up d1">
+                    <div class="p-6 md:p-8">
+                        <div class="text-3xl font-light text-accent/30 mb-4">02</div>
+                        <h3 class="text-sm font-semibold uppercase tracking-wider mb-3">3D Modeling</h3>
+                        <p class="text-xs text-txtSub leading-relaxed">Proses modeling menggunakan Blender dengan workflow berbasis mesh optimization dan modular design untuk efisiensi maksimal.</p>
+                    </div>
+                    <div class="hidden md:block absolute top-8 right-0 w-px h-12 bg-border"></div>
+                </div>
+                <!-- Step 3 -->
+                <div class="relative anim-fade-up d2">
+                    <div class="p-6 md:p-8">
+                        <div class="text-3xl font-light text-accent/30 mb-4">03</div>
+                        <h3 class="text-sm font-semibold uppercase tracking-wider mb-3">AI Texturing</h3>
+                        <p class="text-xs text-txtSub leading-relaxed">PBR texturing dipercepat dengan AI upscaling (Stable Diffusion XL Turbo) dan Gaussian Splatting untuk hasil fotorealistik.</p>
+                    </div>
+                    <div class="hidden md:block absolute top-8 right-0 w-px h-12 bg-border"></div>
+                </div>
+                <!-- Step 4 -->
+                <div class="anim-fade-up d3">
+                    <div class="p-6 md:p-8">
+                        <div class="text-3xl font-light text-accent/30 mb-4">04</div>
+                        <h3 class="text-sm font-semibold uppercase tracking-wider mb-3">QC & Delivery</h3>
+                        <p class="text-xs text-txtSub leading-relaxed">Quality check ketat, revisi melalui WS-Viewer realtime, lalu delivery dalam semua format yang dibutuhkan klien.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tech badges -->
+            <div class="mt-12 flex flex-wrap gap-3 anim-fade-up">
+                <span class="px-3 py-1.5 border border-border text-[10px] tracking-wider uppercase text-txtWeak">Blender</span>
+                <span class="px-3 py-1.5 border border-border text-[10px] tracking-wider uppercase text-txtWeak">Substance 3D</span>
+                <span class="px-3 py-1.5 border border-border text-[10px] tracking-wider uppercase text-txtWeak">Stable Diffusion XL</span>
+                <span class="px-3 py-1.5 border border-border text-[10px] tracking-wider uppercase text-txtWeak">Gaussian Splatting</span>
+                <span class="px-3 py-1.5 border border-border text-[10px] tracking-wider uppercase text-txtWeak">NeRF</span>
+                <span class="px-3 py-1.5 border border-border text-[10px] tracking-wider uppercase text-txtWeak">Marmoset Toolbag</span>
+                <span class="px-3 py-1.5 border border-border text-[10px] tracking-wider uppercase text-txtWeak">Three.js</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Industries -->
+    <section id="industri" class="py-24 md:py-32 border-t border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="max-w-xl mb-16 anim-fade-up">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-6 h-px bg-accent"></div>
+                    <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-accent">Industri</span>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-light tracking-tight mb-4">Dibangun untuk setiap sektor</h2>
+                <p class="text-sm text-txtSub leading-relaxed">Lima segmen industri yang kami layani dengan format output yang disesuaikan untuk masing-masing kebutuhan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="industry-card border border-border p-6 group cursor-default anim-fade-up">
+                    <iconify-icon icon="solar:gamepad-linear" width="28" class="industry-icon text-txtWeak mb-4 block"></iconify-icon>
+                    <h3 class="text-sm font-semibold mb-2">Game Studio</h3>
+                    <p class="text-xs text-txtSub leading-relaxed mb-3">Character model, environment asset, dan props dalam format FBX, GLTF, dan USD untuk indie maupun AAA.</p>
+                    <span class="text-[10px] tracking-wider uppercase text-txtWeak">≈180 studio aktif di Indonesia</span>
+                </div>
+                <div class="industry-card border border-border p-6 group cursor-default anim-fade-up d1">
+                    <iconify-icon icon="solar:buildings-linear" width="28" class="industry-icon text-txtWeak mb-4 block"></iconify-icon>
+                    <h3 class="text-sm font-semibold mb-2">Arsitektur & Properti</h3>
+                    <p class="text-xs text-txtSub leading-relaxed mb-3">Visualisasi 3D arsitektur, walkthrough VR, dan digital twin bangunan untuk presentasi klien.</p>
+                    <span class="text-[10px] tracking-wider uppercase text-txtWeak">≈2.400 kantor di Pulau Jawa</span>
+                </div>
+                <div class="industry-card border border-border p-6 group cursor-default anim-fade-up d2">
+                    <iconify-icon icon="solar:bag-smile-linear" width="28" class="industry-icon text-txtWeak mb-4 block"></iconify-icon>
+                    <h3 class="text-sm font-semibold mb-2">E-commerce & UMKM</h3>
+                    <p class="text-xs text-txtSub leading-relaxed mb-3">Model 3D produk interaktif untuk Shopee 3D, Tokopedia AR, dan Instagram Spark AR.</p>
+                    <span class="text-[10px] tracking-wider uppercase text-txtWeak">Pertumbuhan segmen 42% YoY</span>
+                </div>
+                <div class="industry-card border border-border p-6 group cursor-default anim-fade-up d3">
+                    <iconify-icon icon="solar:square-academic-cap-linear" width="28" class="industry-icon text-txtWeak mb-4 block"></iconify-icon>
+                    <h3 class="text-sm font-semibold mb-2">Pendidikan</h3>
+                    <p class="text-xs text-txtSub leading-relaxed mb-3">Modul pembelajaran 3D interaktif untuk mata pelajaran IPA, sejarah, dan teknik.</p>
+                    <span class="text-[10px] tracking-wider uppercase text-txtWeak">Adopsi ed-tech meningkat</span>
+                </div>
+                <div class="industry-card border border-border p-6 group cursor-default anim-fade-up d4">
+                    <iconify-icon icon="solar:clapperboard-open-linear" width="28" class="industry-icon text-txtWeak mb-4 block"></iconify-icon>
+                    <h3 class="text-sm font-semibold mb-2">Film & Animasi</h3>
+                    <p class="text-xs text-txtSub leading-relaxed mb-3">Pre-visualization dan asset pipeline untuk produksi animasi dan film lokal Indonesia.</p>
+                    <span class="text-[10px] tracking-wider uppercase text-txtWeak">Industri kreatif Rp24.8T</span>
+                </div>
+                <div class="industry-card border border-accent/20 p-6 bg-accent/[0.02] group cursor-default anim-fade-up d4">
+                    <iconify-icon icon="solar:earth-linear" width="28" class="industry-icon text-accent mb-4 block"></iconify-icon>
+                    <h3 class="text-sm font-semibold mb-2">Bank Aset Nusantara</h3>
+                    <p class="text-xs text-txtSub leading-relaxed mb-3">Katalog aset 3D bertema budaya Indonesia — wayang, batik, rumah adat — siap lisensi global.</p>
+                    <span class="text-[10px] tracking-wider uppercase text-accent font-medium">Mulai Rp25.000/aset</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About / Triple-D -->
+    <section id="tentang" class="py-24 md:py-32 border-t border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20">
+                <div class="anim-fade-up">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-6 h-px bg-accent"></div>
+                        <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-accent">Tentang</span>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-light tracking-tight mb-6">Setiap lembaran putih adalah awal dari sebuah dunia</h2>
+                    <p class="text-sm text-txtSub leading-relaxed mb-6">
+                        Whitepaper Studio lahir dari keresahan melihat mahalnya biaya produksi aset 3D berkualitas tinggi di Indonesia, sementara permintaan pasar terus melonjak seiring adopsi teknologi Metaverse, AR/VR, dan digital twin.
+                    </p>
+                    <p class="text-sm text-txtSub leading-relaxed mb-6">
+                        Nama "Whitepaper" diambil dari filosofi bahwa setiap proyek dimulai dari lembaran kosong — ruang bagi imajinasi klien untuk diwujudkan menjadi dimensi tiga yang nyata, presisi, dan bernilai jual tinggi.
+                    </p>
+                    <p class="text-sm text-txtSub leading-relaxed">
+                        Kami memanfaatkan kombinasi talenta desainer muda Indonesia, alur kerja berbasis Blender, serta teknologi AI generatif untuk menekan biaya produksi hingga 60% tanpa mengorbankan kualitas.
+                    </p>
+                </div>
+
+                <div class="anim-fade-up d2">
+                    <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-accent mb-8 block">Prinsip Triple-D</span>
+                    <div class="space-y-0">
+                        <!-- Design -->
+                        <div class="border border-border p-6 hover:border-accent/20 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <span class="text-2xl font-light text-accent/40 leading-none mt-0.5">D</span>
+                                <div>
+                                    <h3 class="text-sm font-semibold uppercase tracking-wider mb-2">Design</h3>
+                                    <p class="text-xs text-txtSub leading-relaxed">Memberikan ruang berkarya bagi 3D artist Indonesia dengan sistem portfolio-based hiring — bukan gig economy yang eksploitatif.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Development -->
+                        <div class="border border-border border-t-0 p-6 hover:border-accent/20 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <span class="text-2xl font-light text-accent/40 leading-none mt-0.5">D</span>
+                                <div>
+                                    <h3 class="text-sm font-semibold uppercase tracking-wider mb-2">Development</h3>
+                                    <p class="text-xs text-txtSub leading-relaxed">Mempercepat transformasi digital UMKM, arsitek, dan pengembang game lokal melalui akses aset 3D berkualitas dengan harga terjangkau.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Dividend -->
+                        <div class="border border-border border-t-0 p-6 hover:border-accent/20 transition-colors">
+                            <div class="flex items-start gap-4">
+                                <span class="text-2xl font-light text-accent/40 leading-none mt-0.5">D</span>
+                                <div>
+                                    <h3 class="text-sm font-semibold uppercase tracking-wider mb-2">Dividend</h3>
+                                    <p class="text-xs text-txtSub leading-relaxed">Keuntungan berkelanjutan bagi tim founder dengan skema bagi hasil (royalti) kepada kontributor marketplace studio.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team -->
+    <section class="py-24 md:py-32 border-t border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="max-w-xl mb-16 anim-fade-up">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-6 h-px bg-accent"></div>
+                    <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-accent">Tim</span>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-light tracking-tight">Tim lintas disiplin</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="border border-border p-6 anim-fade-up">
+                    <div class="w-10 h-10 rounded-full bg-bgAlt border border-border flex items-center justify-center mb-4">
+                        <iconify-icon icon="solar:crown-linear" width="18" class="text-accent"></iconify-icon>
+                    </div>
+                    <span class="text-[10px] font-medium tracking-[0.15em] uppercase text-accent mb-2 block">CEO</span>
+                    <h3 class="text-sm font-semibold mb-1">Eko Satrio Nova Saputra</h3>
+                    <p class="text-xs text-txtSub leading-relaxed">Pengambil keputusan strategis dan hubungan investor.</p>
+                </div>
+                <div class="border border-border p-6 anim-fade-up d1">
+                    <div class="w-10 h-10 rounded-full bg-bgAlt border border-border flex items-center justify-center mb-4">
+                        <iconify-icon icon="solar:settings-linear" width="18" class="text-accent"></iconify-icon>
+                    </div>
+                    <span class="text-[10px] font-medium tracking-[0.15em] uppercase text-accent mb-2 block">COO</span>
+                    <h3 class="text-sm font-semibold mb-1">Bagas Hardianto</h3>
+                    <p class="text-xs text-txtSub leading-relaxed">Manajemen proyek, quality control, dan SOP produksi.</p>
+                </div>
+                <div class="border border-border p-6 anim-fade-up d2">
+                    <div class="w-10 h-10 rounded-full bg-bgAlt border border-border flex items-center justify-center mb-4">
+                        <iconify-icon icon="solar:code-square-linear" width="18" class="text-accent"></iconify-icon>
+                    </div>
+                    <span class="text-[10px] font-medium tracking-[0.15em] uppercase text-accent mb-2 block">CTO</span>
+                    <h3 class="text-sm font-semibold mb-1">Nurman Hakim</h3>
+                    <p class="text-xs text-txtSub leading-relaxed">Pengembangan pipeline AI, cloud render, dan tooling.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact / CTA -->
+    <section id="kontak" class="py-24 md:py-32 border-t border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20">
+                <div class="anim-fade-up">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-6 h-px bg-accent"></div>
+                        <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-accent">Kontak</span>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-light tracking-tight mb-6">Mari wujudkan imajinasi Anda</h2>
+                    <p class="text-sm text-txtSub leading-relaxed mb-10">Ceritakan proyek Anda dan kami akan merespon dalam 24 jam dengan estimasi waktu dan biaya yang transparan.</p>
+
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <iconify-icon icon="solar:map-point-linear" width="18" class="text-accent mt-0.5 shrink-0"></iconify-icon>
+                            <div>
+                                <div class="text-xs font-medium mb-0.5">Studio</div>
+                                <div class="text-xs text-txtSub">Jl. Katelia III, Rancamaya, Bogor</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <iconify-icon icon="solar:letter-linear" width="18" class="text-accent mt-0.5 shrink-0"></iconify-icon>
+                            <div>
+                                <div class="text-xs font-medium mb-0.5">Email</div>
+                                <a href="mailto:hello@whitepaper.studio" class="text-xs text-txtSub hover:text-accent transition-colors">hello@whitepaper.studio</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <iconify-icon icon="solar:phone-linear" width="18" class="text-accent mt-0.5 shrink-0"></iconify-icon>
+                            <div>
+                                <div class="text-xs font-medium mb-0.5">WhatsApp</div>
+                                <a href="https://wa.me/6285717529391" class="text-xs text-txtSub hover:text-accent transition-colors">+62 857-1752-9391</a>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <iconify-icon icon="solar:global-linear" width="18" class="text-accent mt-0.5 shrink-0"></iconify-icon>
+                            <div>
+                                <div class="text-xs font-medium mb-0.5">Sosial Media</div>
+                                <a href="#" class="text-xs text-txtSub hover:text-accent transition-colors">@whitepaperstudio</a>
+                                <span class="text-xs text-txtWeak mx-1">—</span>
+                                <span class="text-xs text-txtWeak">Instagram & TikTok</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="anim-fade-up d2">
+                    <form id="contactForm" class="space-y-5">
+                        <div>
+                            <label class="text-[10px] font-medium tracking-[0.15em] uppercase text-txtWeak mb-2 block">Nama</label>
+                            <input type="text" required class="w-full bg-transparent border border-border px-4 py-3 text-sm text-txtMain placeholder-txtWeak/50 focus:border-accent/50 focus:outline-none transition-colors" placeholder="Nama lengkap Anda">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-medium tracking-[0.15em] uppercase text-txtWeak mb-2 block">Email</label>
+                            <input type="email" required class="w-full bg-transparent border border-border px-4 py-3 text-sm text-txtMain placeholder-txtWeak/50 focus:border-accent/50 focus:outline-none transition-colors" placeholder="email@anda.com">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-medium tracking-[0.15em] uppercase text-txtWeak mb-2 block">Paket Layanan</label>
+                            <select required class="w-full bg-bg border border-border px-4 py-3 text-sm text-txtSub focus:border-accent/50 focus:outline-none transition-colors appearance-none cursor-pointer">
+                                <option value="">Pilih paket...</option>
+                                <option value="starter">Starter — Rp350.000</option>
+                                <option value="professional">Professional — Rp1.250.000</option>
+                                <option value="cinematic">Cinematic — Rp4.500.000</option>
+                                <option value="enterprise">Enterprise — Rp18.000.000</option>
+                                <option value="custom">Konsultasi Custom</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-medium tracking-[0.15em] uppercase text-txtWeak mb-2 block">Detail Proyek</label>
+                            <textarea rows="4" required class="w-full bg-transparent border border-border px-4 py-3 text-sm text-txtMain placeholder-txtWeak/50 focus:border-accent/50 focus:outline-none transition-colors resize-none" placeholder="Deskripsikan kebutuhan 3D Anda..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full px-7 py-3.5 bg-accent text-bg text-xs font-semibold tracking-wider uppercase hover:bg-accent/90 transition-colors flex items-center justify-center gap-2">
+                            Kirim Permintaan
+                            <iconify-icon icon="solar:arrow-right-linear" width="14"></iconify-icon>
+                        </button>
+                        <div id="formMsg" class="hidden text-center text-xs py-2"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-border py-12">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-6 h-6 border border-accent/40 flex items-center justify-center">
+                            <div class="w-2 h-2 bg-accent"></div>
+                        </div>
+                        <span class="text-xs font-semibold tracking-wide">WHITEPAPER<span class="text-accent">.</span>STUDIO</span>
+                    </div>
+                    <p class="text-[11px] text-txtWeak max-w-xs">From Imagination to Dimension — Studio 3D modeling berbasis di Bogor, Indonesia.</p>
+                </div>
+                <div class="flex flex-wrap gap-x-8 gap-y-3">
+                    <a href="#layanan" class="text-[11px] text-txtWeak hover:text-accent transition-colors">Layanan</a>
+                    <a href="#proses" class="text-[11px] text-txtWeak hover:text-accent transition-colors">Proses</a>
+                    <a href="#industri" class="text-[11px] text-txtWeak hover:text-accent transition-colors">Industri</a>
+                    <a href="#tentang" class="text-[11px] text-txtWeak hover:text-accent transition-colors">Tentang</a>
+                    <a href="#kontak" class="text-[11px] text-txtWeak hover:text-accent transition-colors">Kontak</a>
+                </div>
+                <div class="text-[11px] text-txtWeak">
+                    © 2026 Whitepaper Studio
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('nav-scrolled');
+            } else {
+                navbar.classList.remove('nav-scrolled');
+            }
+        });
+
+        // Mobile menu
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenuBtn = document.getElementById('closeMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        menuBtn.addEventListener('click', () => mobileMenu.classList.add('open'));
+        closeMenuBtn.addEventListener('click', () => mobileMenu.classList.remove('open'));
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.remove('open'));
+        });
+
+        // Scroll animations (Intersection Observer)
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -40px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.anim-fade-up').forEach(el => observer.observe(el));
+
+        // Contact form
+        const contactForm = document.getElementById('contactForm');
+        const formMsg = document.getElementById('formMsg');
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const btn = contactForm.querySelector('button[type="submit"]');
+            btn.innerHTML = '<iconify-icon icon="solar:check-circle-linear" width="16"></iconify-icon> Terkirim!';
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+
+            formMsg.classList.remove('hidden');
+            formMsg.className = 'text-center text-xs py-2 text-accent';
+            formMsg.textContent = 'Terima kasih! Kami akan menghubungi Anda dalam 24 jam.';
+
+            setTimeout(() => {
+                btn.innerHTML = 'Kirim Permintaan <iconify-icon icon="solar:arrow-right-linear" width="14"></iconify-icon>';
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
+                contactForm.reset();
+                setTimeout(() => formMsg.classList.add('hidden'), 3000);
+            }, 4000);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    e.preventDefault();
+                    const offset = 80;
+                    const top = target.getBoundingClientRect().top + window.scrollY - offset;
+                    window.scrollTo({ top, behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
